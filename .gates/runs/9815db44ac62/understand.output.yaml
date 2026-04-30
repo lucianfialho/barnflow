@@ -1,0 +1,41 @@
+plan:
+  components_to_change:
+    - "supabase/migrations/002_horses_schema.sql"
+    - "app/api/horses/route.ts"
+    - "app/api/horses/[horseId]/status/route.ts"
+    - "components/board/KanbanBoard.tsx"
+    - "components/board/KanbanColumn.tsx"
+    - "components/board/HorseCard.tsx"
+    - "components/board/types.ts"
+    - "app/(dashboard)/board/page.tsx"
+    - "__tests__/board.test.ts"
+
+  new_behavior: >
+    The /board page fetches horses from the current stable server-side and renders a
+    4-column Kanban board (Stall/Turnout/Riding/Treadmill). Each horse is represented
+    by a card showing photo/avatar, name, breed, color-tag indicator, alert badge (red dot),
+    and last-moved timestamp. Users with role owner/manager/groom can drag cards between
+    columns using @dnd-kit/core which supports touch (mobile) and pointer (desktop) via
+    separate sensors; on drop the UI updates optimistically, then PATCH /api/horses/[id]/status
+    writes the new status + inserts a horse_status_log row. If the server returns 409 (status
+    already changed by someone else), a toast error shows "Already moved by [Name] at [time]".
+    Users with role professional see the board but cards have no drag handle and the DnD
+    context is not mounted for them.
+
+  accessibility_considerations:
+    - "Drag handles have aria-roledescription='draggable' and aria-describedby pointing to usage instructions"
+    - "Columns have role='region' and aria-label='[Column name] — [count] horses'"
+    - "Horse cards have role='article' and aria-label='[Horse name], [breed], in [column]'"
+    - "@dnd-kit keyboard sensor enabled: Space/Enter to pick up, arrow keys to move, Escape to cancel"
+    - "Drop zones highlight with visible focus ring when active"
+    - "Toast conflict message is announced via aria-live='polite'"
+
+  tests_needed:
+    - "KanbanBoard renders 4 columns with correct labels"
+    - "HorseCard displays name, breed, and color tag"
+    - "HorseCard shows alert badge when has_alert is true"
+    - "HorseCard with professional role has no drag handle"
+    - "empty column renders placeholder text"
+    - "status update API rejects invalid status values (400)"
+    - "status update API returns 409 on stale status conflict"
+    - "status update API writes horse_status_log entry on success"

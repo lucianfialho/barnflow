@@ -1,0 +1,1 @@
+Board Components (React Client Components, frontend-dev, 2026-04-30) — KanbanBoard (DnD orchestrator), KanbanColumn (droppable), HorseCard (sortable card), types. Deps: @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities.

@@ -1,0 +1,45 @@
+implementation:
+  summary: >
+    Bootstrapped BarnFlow as a Next.js 16 App Router PWA with Supabase OTP authentication,
+    RBAC enforcement via proxy.ts (Next.js 16 rename of middleware.ts), and a complete
+    invite/offboarding API. DB schema (profiles, stables, stable_members, invite_tokens)
+    with RLS policies is in migration 001. Roles are stored in user app_metadata (server-only)
+    so RBAC decisions in proxy require no DB call per request. PWA uses a manual service worker
+    instead of next-pwa (incompatible with Turbopack). Dashboard layout re-validates auth
+    server-side as a second layer against CVE-2025-29927.
+  files_touched:
+    - proxy.ts
+    - next.config.ts
+    - package.json
+    - app/layout.tsx
+    - app/(dashboard)/layout.tsx
+    - app/(dashboard)/dashboard/page.tsx
+    - app/auth/login/page.tsx
+    - app/auth/verify/page.tsx
+    - app/auth/callback/route.ts
+    - app/offline/page.tsx
+    - app/api/invite/create/route.ts
+    - app/api/invite/accept/route.ts
+    - app/api/members/[memberId]/remove/route.ts
+    - lib/supabase/server.ts
+    - lib/supabase/client.ts
+    - lib/supabase/middleware.ts
+    - lib/auth/rbac.ts
+    - supabase/migrations/001_initial_schema.sql
+    - public/manifest.json
+    - public/sw.js
+    - vitest.config.ts
+    - __tests__/rbac.test.ts
+    - __tests__/invite.test.ts
+    - __tests__/middleware.test.ts
+    - .env.example
+    - CLAUDE.md
+    - .metadata/context.md
+    - .metadata/prompt.md
+    - .metadata/summary.md
+  tests_run: "npm test (vitest run)"
+  tests_passed: true
+  notes: >
+    SMS OTP requires Supabase project configuration (Twilio) — not in code scope.
+    next-pwa removed due to Turbopack incompatibility; replaced with manual sw.js.
+    PR #8: https://github.com/lucianfialho/barnflow/pull/8

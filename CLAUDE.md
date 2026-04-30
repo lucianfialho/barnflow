@@ -25,4 +25,5 @@ Stable management system for high-performance horses (Salto/Equitação).
 | Path | Summary |
 |------|---------|
 | [`./`](./) | BarnFlow Foundation (Next.js 16 App Router PWA, backend-dev, 2026-04-30) — Auth (Supabase OTP), RBAC via proxy.ts, invite/offboard API routes, manual PWA service worker. Deps: @supabase/ssr, @supabase/supabase-js, next@16. |
+| [`components/board/`](components/board/) | Board Components (React Client Components, frontend-dev, 2026-04-30) — KanbanBoard (DnD orchestrator), KanbanColumn (droppable), HorseCard (sortable card), types. Deps: @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities. |
 <!-- /context-sync -->

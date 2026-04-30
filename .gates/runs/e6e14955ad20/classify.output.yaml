@@ -1,0 +1,2 @@
+specialist: "frontend"
+reasoning: "The bulk of the work is UI — Kanban columns, horse cards, @dnd-kit drag-and-drop with touch support, optimistic updates, and role-based drag permissions; the DB migration and status-update API route are small compared to the interactive frontend."
