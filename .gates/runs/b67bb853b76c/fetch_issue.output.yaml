@@ -1,0 +1,74 @@
+issue:
+  number: 1
+  title: "PRP-01: Foundation — Next.js PWA, Supabase, OTP Auth, RBAC & Invite System"
+  body: |
+    ## Overview
+
+    Setup da fundação completa do projeto. Todo o resto depende deste PRP.
+
+    ## Goals
+
+    - Next.js 15 App Router configurado como PWA (offline-capable, instalável)
+    - Supabase com OTP/magic-link authentication (email + SMS)
+    - RBAC schema e enforcement via middleware
+    - Sistema de convite e offboarding
+
+    ## Tech Stack
+
+    - **Framework:** Next.js 15 (App Router)
+    - **Database:** Supabase (Postgres + Auth + Realtime)
+    - **Deployment:** Vercel
+    - **Styling:** Tailwind CSS + shadcn/ui
+    - **PWA:** service worker + web manifest
+
+    ## Database Schema
+
+    ```sql
+    users (id, email, phone, name, avatar_url, created_at)
+    stables (id, name, owner_id, created_at)
+    stable_members (id, stable_id, user_id, role, invited_by, joined_at, removed_at)
+    invite_tokens (id, stable_id, role, token, created_by, used_by, expires_at, used_at)
+    ```
+
+    ## Roles (RBAC)
+
+    | Role | Permissões |
+    |------|-----------|
+    | `owner` | Controle total — billing, staff, config mestre |
+    | `manager` | Supervisão operacional — calendário, grooms |
+    | `groom` | Executor — checklists, mover cavalos |
+    | `professional` | Read-only prontuário + write notas clínicas |
+
+    ## Auth Flow (OTP)
+
+    1. Usuário insere email ou telefone
+    2. Supabase envia OTP (6 dígitos)
+    3. Usuário insere código → sessão criada
+    4. Primeiro login via invite token → role atribuído automaticamente
+
+    ## Invite System
+
+    - Owner/Manager gera link com role pré-atribuído
+    - Token expira em 72h, uso único
+    - Offboarding: `removed_at` setado → acesso revogado imediatamente + sessões ativas invalidadas
+
+    ## Acceptance Criteria
+
+    - [ ] PWA instalável em iOS/Android (manifest + service worker)
+    - [ ] Login OTP funciona via email
+    - [ ] Middleware RBAC bloqueia rotas não autorizadas
+    - [ ] Invite link atribui role correto no primeiro login
+    - [ ] Offboarding revoga acesso em menos de 5 segundos
+    - [ ] Página offline exibida sem conexão
+
+    ## Dependencies
+
+    Nenhuma — este é o PRP-01.
+
+    ## Blocks
+
+    PRP-02, PRP-03, PRP-04, PRP-05, PRP-06, PRP-07
+  labels:
+    - prp
+    - foundation
+  comments: []
