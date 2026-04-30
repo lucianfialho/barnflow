@@ -1,0 +1,2 @@
+specialist: "backend"
+reasoning: "The issue is primarily infrastructure — database schema, Supabase auth (OTP), RBAC middleware, and invite/offboarding system — all server-side work; the PWA manifest and service worker are config, not UI."

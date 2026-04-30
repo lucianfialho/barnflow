@@ -1,0 +1,48 @@
+plan:
+  files_to_change:
+    - "package.json"
+    - "next.config.ts"
+    - "public/manifest.json"
+    - "public/sw.js"
+    - "supabase/migrations/001_initial_schema.sql"
+    - "lib/supabase/server.ts"
+    - "lib/supabase/client.ts"
+    - "lib/supabase/middleware.ts"
+    - "lib/auth/rbac.ts"
+    - "middleware.ts"
+    - "app/auth/login/page.tsx"
+    - "app/auth/verify/page.tsx"
+    - "app/api/invite/create/route.ts"
+    - "app/api/invite/accept/route.ts"
+    - "app/api/members/[memberId]/remove/route.ts"
+    - "app/(dashboard)/layout.tsx"
+    - ".env.example"
+    - "__tests__/invite.test.ts"
+    - "__tests__/rbac.test.ts"
+    - "__tests__/middleware.test.ts"
+
+  new_behavior: >
+    Bootstrap a Next.js 15 App Router project configured as a PWA with
+    offline support (web manifest + service worker via next-pwa). Supabase
+    is the auth and database backend: users authenticate via OTP (email
+    magic-link), Supabase sends the 6-digit code, and on first login via
+    an invite token the system assigns the pre-configured RBAC role
+    (owner | manager | groom | professional) to the stable_members row.
+    A Next.js middleware reads the Supabase session on every request,
+    enforces role-based route protection (e.g. /dashboard/admin requires
+    owner or manager), and redirects unauthenticated users to /auth/login.
+    Invite tokens are single-use, expire in 72 h, and stored in
+    invite_tokens; accepting a token creates the stable_members row and
+    marks the token used. Offboarding sets stable_members.removed_at and
+    calls Supabase Admin API to invalidate all active sessions for that
+    user, revoking access within seconds.
+
+  tests_needed:
+    - "invite token creation returns a valid token with correct role and 72h expiry"
+    - "invite token acceptance creates stable_members row and marks token used"
+    - "expired invite token returns 410 Gone"
+    - "already-used invite token returns 409 Conflict"
+    - "offboarding sets removed_at and returns 204"
+    - "RBAC middleware blocks groom from accessing manager-only route"
+    - "RBAC middleware allows owner on all protected routes"
+    - "unauthenticated request to protected route redirects to /auth/login"

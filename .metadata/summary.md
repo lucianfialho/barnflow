@@ -1,0 +1,1 @@
+BarnFlow Foundation (Next.js 16 App Router PWA, backend-dev, 2026-04-30) — Auth (Supabase OTP), RBAC via proxy.ts, invite/offboard API routes, manual PWA service worker. Deps: @supabase/ssr, @supabase/supabase-js, next@16.
