@@ -1,0 +1,82 @@
+issue:
+  number: 2
+  title: "PRP-02: The Board — Kanban com Horse Cards & Drag-and-Drop"
+  body: |
+    ## Overview
+
+    A tela principal do produto — o quadro branco digital do estábulo. Board Kanban onde cada card é um cavalo e as colunas representam o status de atividade.
+
+    ## Goals
+
+    - 4 colunas: Stall, Turnout, Riding, Treadmill
+    - Horse cards com info essencial visível sem abrir menus
+    - Drag-and-drop funcional em mobile (touch) e desktop
+    - Cada movimento gera entrada automática no audit log
+    - Permissões por role: Groom pode mover, Professional é read-only
+
+    ## Database Schema
+
+    ```sql
+    horses (
+      id, stable_id, name, breed, birth_date, photo_url,
+      current_status,  -- stall | turnout | riding | treadmill
+      color_tag,
+      notes,
+      created_at, archived_at
+    )
+
+    horse_status_log (
+      id, horse_id, from_status, to_status,
+      moved_by, moved_at, note
+    )
+    ```
+
+    ## Colunas do Board
+
+    | Coluna | Status | Cor |
+    |--------|--------|-----|
+    | Stall | `stall` | Cinza |
+    | Turnout | `turnout` | Verde |
+    | Riding | `riding` | Azul |
+    | Treadmill | `treadmill` | Laranja |
+
+    ## Horse Card (compact)
+
+    - Foto / avatar do cavalo
+    - Nome + raça
+    - Indicador de color tag
+    - Badge de alertas ativos (ponto vermelho se alerta de saúde)
+    - Timestamp do último movimento
+
+    ## Drag-and-Drop
+
+    - Lib: `@dnd-kit/core` (suporte a touch/mobile)
+    - No drop: UI atualiza otimisticamente → grava `horses.current_status` → insere linha em `horse_status_log`
+    - Conflito: se status já mudou desde o último fetch → toast "Movido por [Nome] às [hora]"
+
+    ## Permissões
+
+    - `owner`, `manager`, `groom`: podem arrastar cards
+    - `professional`: somente visualização
+
+    ## Acceptance Criteria
+
+    - [ ] Board renderiza 4 colunas com cavalos corretos por coluna
+    - [ ] Drag-and-drop funciona em mobile (touch) e desktop
+    - [ ] Mudança de status persiste no banco
+    - [ ] Todo movimento cria entrada em `horse_status_log` com usuário + timestamp
+    - [ ] Role `professional` vê o board mas não pode arrastar
+    - [ ] Estado de coluna vazia exibe placeholder
+    - [ ] Badge de alerta aparece quando há problema de saúde ativo
+
+    ## Dependencies
+
+    - PRP-01 (auth, RBAC, schema do estábulo)
+
+    ## Blocks
+
+    - PRP-03 (audit log lê de `horse_status_log`)
+  labels:
+    - prp
+    - board
+  comments: []
